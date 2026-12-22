@@ -44,8 +44,8 @@ async function cargar() {
   } catch (e) { $("msg").textContent = "No se pudo hablar con la API: " + e.message; $("msg").className = "err"; }
 }
 leer("/version").then((v) => $("vweb").textContent = "web " + v.version).catch(() => {});
-leer("/api/version").then((v) => $("vapi").textContent = "api " + v.version).catch(() => $("vapi").textContent = "api sin conexión");
-cargar();
+// Una petición a la vez: en Lambda, dos simultáneas abren dos copias de la API, cada una con su SQLite
+cargar().then(() => leer("/api/version")).then((v) => $("vapi").textContent = "api " + v.version).catch(() => $("vapi").textContent = "api sin conexión");
 </script>
 </body>
 </html>
