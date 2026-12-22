@@ -22,7 +22,7 @@
   "forwardPorts": [8080, 8000],
   "portsAttributes": {
     "8080": { "label": "Panel web", "onAutoForward": "openBrowser" },
-    "8000": { "label": "API Incubación", "onAutoForward": "silent" }
+    "8000": { "label": "API Equipos prestados", "onAutoForward": "silent" }
   },
 
   "customizations": {

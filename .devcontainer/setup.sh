@@ -20,4 +20,4 @@ docker --version
 docker compose version
 gh --version | head -1
 aws --version
-echo "Listo. Prueba: pytest -q   y   docker build -t api-incubacion:1.0 ."
+echo "Listo. Prueba: pytest -q   y   docker build -t api-prestamos:1.0 ."

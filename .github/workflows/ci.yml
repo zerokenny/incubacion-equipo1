@@ -28,9 +28,10 @@ jobs:
         run: docker compose up -d --build --wait
       - name: Probar la app a través del frontend
         run: |
-          curl -fsS -X POST "localhost:8080/api/incubadoras/7/lecturas?temp=38.4"
-          curl -fsS localhost:8080/api/lecturas
-          curl -fsS localhost:8080/api/resumen | grep '"en_alerta":true'
+          curl -fsS localhost:8080/api/prestamos -H 'Content-Type: application/json' \
+            -d '{"equipo":"Laptop 01","persona":"Persona A","area":"Soporte","devolver":"2026-01-01"}'
+          curl -fsS localhost:8080/api/prestamos
+          curl -fsS localhost:8080/api/resumen | grep '"atrasados":1'
       - name: Ver los logs si algo falló
         if: failure()
         run: docker compose logs
