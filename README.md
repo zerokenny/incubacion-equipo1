@@ -13,7 +13,7 @@ Proyecto del curso **Contenedores DevOps**. Todos los datos son inventados.
 | **Función 2** | Listar, corregir y borrar lecturas |
 | **Función 3 (propia)** | Resumen por incubadora: lecturas, alertas, promedio y estado actual |
 | **Datos que guarda** | Número de incubadora, temperatura y alerta |
-| **Tecnología** | Python, FastAPI, PostgreSQL, nginx, Docker, GitHub Actions y AWS |
+| **Tecnología** | Python, FastAPI, SQLite, nginx, Docker, GitHub Actions y AWS |
 | **¿Es interno?** | No: parte de la aplicación de ejemplo del curso |
 
 ## Del código a la nube
@@ -30,14 +30,17 @@ Un Pull Request solo corre `pruebas` y `compose`: nunca publica ni despliega.
 ## Los contenedores
 
 ```
-navegador → web (nginx :8080) → api (FastAPI :8000) → db (PostgreSQL; en AWS, RDS)
+navegador → web (nginx :8080) → api (FastAPI :8000) → SQLite (un archivo)
 ```
+
+Con Compose, el archivo vive en un volumen y los datos se conservan. En AWS Lambda vive en `/tmp`, que es temporal:
+los datos se pierden cuando AWS recicla la función o se despliega otra versión.
 
 | Archivo | Qué es |
 |---|---|
 | `Dockerfile` | Imagen de la API |
 | `web/Dockerfile` | Imagen del frontend (nginx sin root) |
-| `compose.yaml` | Levanta los tres contenedores |
+| `compose.yaml` | Levanta los dos contenedores |
 | `.github/workflows/ci.yml` | El pipeline completo |
 
 ## Verlo en un Codespace
@@ -45,7 +48,6 @@ navegador → web (nginx :8080) → api (FastAPI :8000) → db (PostgreSQL; en A
 **Code › Codespaces › Create codespace**, y en su terminal:
 
 ```bash
-cp .env.ejemplo .env
 docker compose up -d --build --wait
 ```
 

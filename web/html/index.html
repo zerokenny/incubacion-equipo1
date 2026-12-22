@@ -57,8 +57,8 @@ $("f").onsubmit = async (e) => {
   catch (er) { msg("Error al guardar: " + er.message, true); }
 };
 fetch("/version").then((r) => r.json()).then((v) => $("vweb").textContent = "web " + v.version).catch(() => {});
-api("GET", "/version").then((v) => $("vapi").textContent = "api " + v.version).catch(() => $("vapi").textContent = "api sin conexión");
-cargar();
+// Una petición a la vez: en Lambda, dos simultáneas abren dos copias de la API, cada una con su SQLite
+cargar().then(() => api("GET", "/version")).then((v) => $("vapi").textContent = "api " + v.version).catch(() => $("vapi").textContent = "api sin conexión");
 </script>
 </body>
 </html>
