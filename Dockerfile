@@ -1,5 +1,8 @@
 # API · se construye igual para el Codespace y para AWS
 FROM python:3.12-slim
+# Adaptador: en Docker no hace nada; en AWS Lambda traduce las peticiones a HTTP
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt/extensions/lambda-adapter
+ENV AWS_LWA_PORT=8000 AWS_LWA_READINESS_CHECK_PATH=/version
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 COPY requirements.txt .

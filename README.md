@@ -1,13 +1,52 @@
-# Incubadoras · repositorio del equipo
+# Incubadoras · Equipo 1
 
-Plantilla del curso **Contenedores DevOps** (CAM Learning). Cada equipo crea su repositorio con **Use this template**.
+App pequeña para saber a tiempo si una incubadora está fuera del rango de temperatura (37,2 a 37,9 °C).
+Proyecto del curso **Contenedores DevOps**. Todos los datos son inventados.
 
-| Carpeta / archivo | Qué es |
+## Ficha del proyecto
+
+| | |
 |---|---|
-| `app/`, `tests/`, `Dockerfile` | API (FastAPI) con CRUD de lecturas y `/version` |
-| `web/` | Frontend: página, nginx sin root y plantilla de configuración (el Dockerfile lo escribe el equipo) |
-| `compose.yaml` | API + PostgreSQL (el equipo agrega el frontend) |
-| `.github/workflows/ci.yml` | Pruebas, prueba de humo con Compose y publicación en GHCR |
-| `.devcontainer/` | Entorno de GitHub Codespaces |
+| **Problema que resuelve** | Detectar a tiempo una incubadora fuera de rango |
+| **Quién lo usaría** | Personal que vigila las incubadoras |
+| **Función 1** | Guardar una lectura e indicar si genera alerta |
+| **Función 2** | Listar, corregir y borrar lecturas |
+| **Función 3 (propia)** | Resumen por incubadora: lecturas, alertas, promedio y estado actual |
+| **Datos que guarda** | Número de incubadora, temperatura y alerta |
+| **Tecnología** | Python, FastAPI, PostgreSQL, nginx, Docker, GitHub Actions y AWS |
+| **¿Es interno?** | No: parte de la aplicación de ejemplo del curso |
 
-Guía del laboratorio: la comparte el docente.
+## Del código a la nube
+
+```
+push a main → pruebas → compose → publicar (GHCR) → desplegar (ECR → AWS Lambda)
+```
+
+GitHub Actions construye y prueba los contenedores, y entra a AWS con un pase temporal (OIDC), sin claves guardadas.
+Un Pull Request solo corre `pruebas` y `compose`: nunca publica ni despliega.
+
+`desplegar` necesita la variable de repositorio `AWS_ROLE_ARN` (Settings › Secrets and variables › Actions › Variables).
+
+## Los contenedores
+
+```
+navegador → web (nginx :8080) → api (FastAPI :8000) → db (PostgreSQL; en AWS, RDS)
+```
+
+| Archivo | Qué es |
+|---|---|
+| `Dockerfile` | Imagen de la API |
+| `web/Dockerfile` | Imagen del frontend (nginx sin root) |
+| `compose.yaml` | Levanta los tres contenedores |
+| `.github/workflows/ci.yml` | El pipeline completo |
+
+## Verlo en un Codespace
+
+**Code › Codespaces › Create codespace**, y en su terminal:
+
+```bash
+cp .env.ejemplo .env
+docker compose up -d --build --wait
+```
+
+Se abre en la pestaña **Ports › 8080**.
