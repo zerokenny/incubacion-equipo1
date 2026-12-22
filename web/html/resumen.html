@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incubadoras · resumen</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>🐣 Incubadoras · panel del equipo</h1>
+  <nav><a href="index.html">Lecturas</a><a href="resumen.html" aria-current="page">Resumen</a></nav>
+  <div class="badges"><span class="badge" id="vweb">web …</span><span class="badge" id="vapi">api …</span></div>
+</header>
+<main>
+  <div id="msg" role="status"></div>
+  <table>
+    <thead><tr><th>Incubadora</th><th>Lecturas</th><th>Alertas</th><th>Promedio</th><th>Última</th><th>Estado</th></tr></thead>
+    <tbody id="filas"></tbody>
+  </table>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+async function leer(ruta) {
+  const r = await fetch(ruta);
+  if (!r.ok) throw new Error(ruta + " → " + r.status);
+  return r.json();
+}
+async function cargar() {
+  try {
+    const filas = await leer("/api/resumen");
+    $("filas").replaceChildren(...filas.map((f) => {
+      const tr = document.createElement("tr");
+      [f.incubadora, f.lecturas, f.alertas, f.promedio.toFixed(1) + " °C", f.ultima.toFixed(1) + " °C"].forEach((v) => {
+        const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+      });
+      const est = document.createElement("td");
+      est.textContent = f.en_alerta ? "ALERTA" : "normal"; est.className = f.en_alerta ? "al" : "okk";
+      tr.appendChild(est);
+      return tr;
+    }));
+    $("msg").textContent = filas.length ? "" : "Aún no hay lecturas: guarda la primera en Lecturas.";
+    $("msg").className = "";
+  } catch (e) { $("msg").textContent = "No se pudo hablar con la API: " + e.message; $("msg").className = "err"; }
+}
+leer("/version").then((v) => $("vweb").textContent = "web " + v.version).catch(() => {});
+leer("/api/version").then((v) => $("vapi").textContent = "api " + v.version).catch(() => $("vapi").textContent = "api sin conexión");
+cargar();
+</script>
+</body>
+</html>

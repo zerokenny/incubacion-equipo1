@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from app.alertas import fuera_de_rango
 from app.lecturas import router as lecturas_router
+from app.resumen import router as resumen_router
 
 app = FastAPI(title="API Incubación")
 
@@ -20,3 +21,4 @@ def version():
 
 
 app.include_router(lecturas_router)
+app.include_router(resumen_router)

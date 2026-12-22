@@ -4,27 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Incubadoras · panel del equipo</title>
-<style>
-:root{--navy:#1B2A4A;--orange:#E8732A;--cream:#F3EDE3;--ok:#2E8B57;--bad:#C0392B;--line:#C9D1E0}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;color:var(--navy);background:#fff}
-header{background:var(--navy);color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-header h1{margin:0;font-size:22px}.badges{display:flex;gap:8px;flex-wrap:wrap}
-.badge{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-size:13px;font-family:ui-monospace,Consolas,monospace}
-main{max-width:860px;margin:24px auto;padding:0 16px;display:flex;flex-direction:column;gap:18px}
-form{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:var(--cream);padding:16px;border-radius:14px}
-label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:4px}
-input{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px;width:140px}
-button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:var(--orange);color:#fff}
-button.sec{background:#fff;color:var(--navy);border:2px solid var(--line);padding:5px 10px}
-table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
-th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#6B7280}
-.al{font-weight:700;color:var(--bad)}.okk{font-weight:700;color:var(--ok)}
-#msg{min-height:22px;font-size:14px}.err{color:var(--bad)}
-</style>
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <header>
   <h1>🐣 Incubadoras · panel del equipo</h1>
+  <nav><a href="index.html" aria-current="page">Lecturas</a><a href="resumen.html">Resumen</a></nav>
   <div class="badges"><span class="badge" id="vweb">web …</span><span class="badge" id="vapi">api …</span></div>
 </header>
 <main>
