@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.alertas import fuera_de_rango
@@ -22,3 +23,10 @@ def test_version_por_defecto():
     r = TestClient(app).get("/version")
     assert r.status_code == 200
     assert r.json()["servicio"] == "api"
+
+
+@pytest.mark.parametrize(
+    "temp, alerta", [(37.1, True), (37.2, False), (37.9, False), (38.0, True)]
+)
+def test_limites_del_rango(temp, alerta):
+    assert fuera_de_rango(temp) is alerta
