@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incubadoras · panel del equipo</title>
+<style>
+:root{--navy:#1B2A4A;--orange:#E8732A;--cream:#F3EDE3;--ok:#2E8B57;--bad:#C0392B;--line:#C9D1E0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;color:var(--navy);background:#fff}
+header{background:var(--navy);color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:22px}.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-size:13px;font-family:ui-monospace,Consolas,monospace}
+main{max-width:860px;margin:24px auto;padding:0 16px;display:flex;flex-direction:column;gap:18px}
+form{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:var(--cream);padding:16px;border-radius:14px}
+label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:4px}
+input{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px;width:140px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:var(--orange);color:#fff}
+button.sec{background:#fff;color:var(--navy);border:2px solid var(--line);padding:5px 10px}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#6B7280}
+.al{font-weight:700;color:var(--bad)}.okk{font-weight:700;color:var(--ok)}
+#msg{min-height:22px;font-size:14px}.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐣 Incubadoras · panel del equipo</h1>
+  <div class="badges"><span class="badge" id="vweb">web …</span><span class="badge" id="vapi">api …</span></div>
+</header>
+<main>
+  <form id="f">
+    <label>Incubadora<input id="inc" type="number" min="1" value="7" required></label>
+    <label>Temperatura (°C)<input id="temp" type="number" step="0.1" value="37.5" required></label>
+    <button type="submit">Guardar lectura</button>
+  </form>
+  <div id="msg" role="status"></div>
+  <table>
+    <thead><tr><th>#</th><th>Incubadora</th><th>Temperatura</th><th>Estado</th><th></th></tr></thead>
+    <tbody id="filas"></tbody>
+  </table>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const msg = (t, err) => { $("msg").textContent = t; $("msg").className = err ? "err" : ""; };
+async function api(metodo, ruta) {
+  const r = await fetch("/api" + ruta, { method: metodo });
+  if (!r.ok) throw new Error(metodo + " " + ruta + " → " + r.status);
+  return r.json();
+}
+async function cargar() {
+  try {
+    const filas = await api("GET", "/lecturas");
+    $("filas").replaceChildren(...filas.map((l) => {
+      const tr = document.createElement("tr");
+      const celdas = [l.id, l.incubadora, l.temp.toFixed(1) + " °C"];
+      celdas.forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+      const est = document.createElement("td"); est.textContent = l.alerta ? "ALERTA" : "normal"; est.className = l.alerta ? "al" : "okk"; tr.appendChild(est);
+      const acc = document.createElement("td");
+      const ed = document.createElement("button"); ed.className = "sec"; ed.textContent = "Corregir";
+      ed.onclick = async () => { const t = prompt("Nueva temperatura", l.temp); if (t) { await api("PUT", `/lecturas/${l.id}?temp=${encodeURIComponent(t)}`); cargar(); } };
+      const del = document.createElement("button"); del.className = "sec"; del.textContent = "Borrar";
+      del.onclick = async () => { await api("DELETE", `/lecturas/${l.id}`); cargar(); };
+      acc.append(ed, " ", del); tr.appendChild(acc);
+      return tr;
+    }));
+    msg(filas.length ? "" : "Aún no hay lecturas: guarda la primera.");
+  } catch (e) { msg("No se pudo hablar con la API: " + e.message, true); }
+}
+$("f").onsubmit = async (e) => {
+  e.preventDefault();
+  try { const r = await api("POST", `/incubadoras/${$("inc").value}/lecturas?temp=${$("temp").value}`); msg(r.alerta ? "Guardada: ¡fuera de rango!" : "Guardada."); cargar(); }
+  catch (er) { msg("Error al guardar: " + er.message, true); }
+};
+fetch("/version").then((r) => r.json()).then((v) => $("vweb").textContent = "web " + v.version).catch(() => {});
+api("GET", "/version").then((v) => $("vapi").textContent = "api " + v.version).catch(() => $("vapi").textContent = "api sin conexión");
+cargar();
+</script>
+</body>
+</html>
