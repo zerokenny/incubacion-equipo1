@@ -4,7 +4,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      SQLITE_PATH: /datos/incubadora.db
+      SQLITE_PATH: /datos/prestamos.db
     volumes:
       - datos:/datos
     healthcheck:

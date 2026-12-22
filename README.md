@@ -1,20 +1,24 @@
-# Incubadoras · Equipo 1
+# Equipos prestados · Equipo 1
 
-App pequeña para saber a tiempo si una incubadora está fuera del rango de temperatura (37,2 a 37,9 °C).
+App pequeña para saber qué equipos están prestados, quién los tiene y cuáles ya debieron devolverse.
 Proyecto del curso **Contenedores DevOps**. Todos los datos son inventados.
+
+El repositorio se llama `incubacion-equipo1` porque AWS reconoce al equipo por ese nombre.
 
 ## Ficha del proyecto
 
 | | |
 |---|---|
-| **Problema que resuelve** | Detectar a tiempo una incubadora fuera de rango |
-| **Quién lo usaría** | Personal que vigila las incubadoras |
-| **Función 1** | Guardar una lectura e indicar si genera alerta |
-| **Función 2** | Listar, corregir y borrar lecturas |
-| **Función 3 (propia)** | Resumen por incubadora: lecturas, alertas, promedio y estado actual |
-| **Datos que guarda** | Número de incubadora, temperatura y alerta |
+| **Problema que resuelve** | Equipos prestados que no se devuelven a tiempo porque nadie lleva el control |
+| **Quién lo usaría** | Personal de soporte que presta laptops, proyectores y otros equipos |
+| **Función 1** | Registrar un préstamo e indicar si está atrasado |
+| **Función 2** | Listar los préstamos, marcarlos como devueltos y borrarlos |
+| **Función 3** | Resumen por área: a tiempo, atrasados y devueltos |
+| **Datos que guarda** | Equipo, persona, área, fecha de devolución y si se devolvió (inventados) |
 | **Tecnología** | Python, FastAPI, SQLite, nginx, Docker, GitHub Actions y AWS |
-| **¿Es interno?** | No: parte de la aplicación de ejemplo del curso |
+| **¿Es interno?** | No: proyecto del curso, hecho a partir de la plantilla del docente |
+
+**La regla:** un equipo está atrasado si no se devolvió y ya pasó su fecha. El mismo día todavía está a tiempo.
 
 ## Del código a la nube
 
