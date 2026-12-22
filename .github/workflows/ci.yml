@@ -117,3 +117,4 @@ jobs:
           URL=$(aws lambda get-function-url-config --function-name "$FUNCION" --query FunctionUrl --output text)
           RUTA=$([ '${{ matrix.servicio }}' = web ] && echo api/version || echo version)
           curl -fsS --retry 6 --retry-delay 5 --retry-all-errors "${URL}${RUTA}"; echo
+          echo "**${FUNCION}** desplegada: ${URL}" | tee -a "$GITHUB_STEP_SUMMARY"
