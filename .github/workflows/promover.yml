@@ -1,0 +1,60 @@
+# Basado en el ejemplo del docente (kendyor/incubacion-equipo9)
+name: Promover a producción
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency: produccion
+
+jobs:
+  # Solo lee: muestra qué se va a aprobar y a qué versión se podría volver
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Comparar pruebas con producción
+        run: |
+          F="${GITHUB_REPOSITORY#*/incubacion-}-web"
+          ACTUAL=$(aws lambda get-alias --function-name "$F" --name produccion --query FunctionVersion --output text)
+          EN_PRUEBAS=$(aws lambda get-function --function-name "$F" --query Code.ImageUri --output text)
+          EN_PRODUCCION=$(aws lambda get-function --function-name "$F" --qualifier produccion --query Code.ImageUri --output text)
+          URL_PRUEBAS=$(aws lambda get-function-url-config --function-name "$F" --query FunctionUrl --output text)
+          URL_PRODUCCION=$(aws lambda get-function-url-config --function-name "$F" --qualifier produccion --query FunctionUrl --output text)
+          {
+            echo "| | Imagen | Dirección |"
+            echo "|---|---|---|"
+            echo "| Pruebas | ${EN_PRUEBAS##*:} | $URL_PRUEBAS |"
+            echo "| Producción | ${EN_PRODUCCION##*:} | $URL_PRODUCCION |"
+            echo
+            echo "**Versión buena para el rollback: $ACTUAL**"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  promover:
+    needs: revisar
+    runs-on: ubuntu-latest
+    environment: produccion   # aquí se detiene hasta que alguien aprueba
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Publicar lo que está en pruebas y moverlo a producción
+        run: |
+          F="${GITHUB_REPOSITORY#*/incubacion-}-web"
+          IMAGEN=$(aws lambda get-function --function-name "$F" --query Code.ImageUri --output text)
+          NUEVA=$(aws lambda publish-version --function-name "$F" --description "${IMAGEN##*:}" --query Version --output text)
+          aws lambda update-alias --function-name "$F" --name produccion --function-version "$NUEVA" \
+            --routing-config '{"AdditionalVersionWeights":{}}' --query '[Name,FunctionVersion]' --output text
+          echo "Producción quedó en la versión **$NUEVA** (${IMAGEN##*:})" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Prueba de humo en producción
+        run: |
+          F="${GITHUB_REPOSITORY#*/incubacion-}-web"
+          URL=$(aws lambda get-function-url-config --function-name "$F" --qualifier produccion --query FunctionUrl --output text)
+          curl -fsS --retry 6 --retry-delay 5 --retry-all-errors "${URL}version"; echo

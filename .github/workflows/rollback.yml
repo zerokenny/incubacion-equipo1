@@ -1,0 +1,38 @@
+# Basado en el ejemplo del docente (kendyor/incubacion-equipo9)
+name: Rollback de producción
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Número de la versión buena (aparece en el resumen de Promover)"
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency: produccion
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Volver producción a la versión indicada
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+$ ]] || { echo "::error::Escribe solo el número de la versión, por ejemplo 2"; exit 1; }
+          F="${GITHUB_REPOSITORY#*/incubacion-}-web"
+          aws lambda update-alias --function-name "$F" --name produccion --function-version "$VERSION" \
+            --routing-config '{"AdditionalVersionWeights":{}}' --query '[Name,FunctionVersion]' --output text
+          echo "Producción volvió a la versión **$VERSION**" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Prueba de humo en producción
+        run: |
+          F="${GITHUB_REPOSITORY#*/incubacion-}-web"
+          URL=$(aws lambda get-function-url-config --function-name "$F" --qualifier produccion --query FunctionUrl --output text)
+          curl -fsS --retry 6 --retry-delay 5 --retry-all-errors "${URL}version"; echo
