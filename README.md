@@ -31,6 +31,16 @@ Un Pull Request solo corre `pruebas` y `compose`: nunca publica ni despliega.
 
 `desplegar` necesita la variable de repositorio `AWS_ROLE_ARN` (Settings › Secrets and variables › Actions › Variables).
 
+### Pruebas, producción y rollback
+
+El merge a `main` actualiza **pruebas** (la URL de la función). **Producción** es el alias `produccion` y cambia solo cuando alguien lo aprueba:
+
+1. **Actions › Promover a producción › Run workflow.** El resumen muestra qué hay en cada ambiente y la versión buena actual: anótala.
+2. **Review deployments › Approve and deploy.**
+3. Para volver atrás: **Actions › Rollback de producción**, con el número anotado.
+
+Solo el frontend tiene versiones: los dos ambientes comparten la misma API y sus datos.
+
 ## Los contenedores
 
 ```
